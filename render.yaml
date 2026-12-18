@@ -26,6 +26,8 @@ services:
         value: "100"
       - key: SPLIT_ABOVE_MB
         value: "300"
+      - key: VIDEO_MODE
+        value: "off"
       - key: PART_MB
         value: "80"
       - key: MAX_LINKS_PER_MESSAGE
