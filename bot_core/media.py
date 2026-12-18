@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .jobs import Progress
 
+VIDEO_MODE = os.getenv("VIDEO_MODE", "fast").lower()  # off | fast | full
 VIDEO_EXTS = {".mp4", ".m4v", ".mov", ".mkv", ".webm", ".avi", ".flv", ".wmv", ".ts", ".3gp", ".mpg", ".mpeg"}
 _KV = re.compile(r"^[a-z_0-9]+=\S*$")
 
@@ -99,20 +100,28 @@ async def prepare_video(path: Path, progress: Progress | None = None) -> VideoIn
                  "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2", "-threads", "2",
                  "-c:a", "aac", "-b:a", "128k"]
 
-    tmp = path.with_name(f"{path.stem}.__stream.mp4")
-    rc, err = await _ffmpeg(
-        ["-i", str(path), "-map", "0:v:0", "-map", "0:a:0?", "-sn", "-dn", *codec,
-         "-movflags", "+faststart", str(tmp)],
-        progress, duration,
-    )
-    final = path
-    if rc == 0 and tmp.exists() and tmp.stat().st_size > 0:
-        final = path.with_suffix(".mp4")
-        if path != final:
-            path.unlink(missing_ok=True)
-        os.replace(tmp, final)
+    # VIDEO_MODE: full = always make H.264 MP4 (slow, re-encodes) | fast = only quick remux, never re-encode
+    #             off  = send .mp4/.m4v/.mov untouched (just thumbnail + size info)
+    mp4ish = path.suffix.lower() in (".mp4", ".m4v", ".mov")
+    if VIDEO_MODE == "full":
+        convert = True
     else:
-        tmp.unlink(missing_ok=True)  # keep the original; still send it as a video
+        convert = v_ok and a_ok and not (VIDEO_MODE == "off" and mp4ish)
+    final = path
+    if convert:
+        tmp = path.with_name(f"{path.stem}.__stream.mp4")
+        rc, err = await _ffmpeg(
+            ["-i", str(path), "-map", "0:v:0", "-map", "0:a:0?", "-sn", "-dn", *codec,
+             "-movflags", "+faststart", str(tmp)],
+            progress, duration,
+        )
+        if rc == 0 and tmp.exists() and tmp.stat().st_size > 0:
+            final = path.with_suffix(".mp4")
+            if path != final:
+                path.unlink(missing_ok=True)
+            os.replace(tmp, final)
+        else:
+            tmp.unlink(missing_ok=True)  # keep the original; still send it as a video
 
     out = await _probe(final) or info
     ov = next((s for s in out.get("streams", []) if s.get("codec_type") == "video"), v)
