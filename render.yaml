@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: url-bin
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: API_ID
+        sync: false
+      - key: API_HASH
+        sync: false
+      - key: ALLOWED_USERS
+        sync: false
+      - key: MAX_FILE_BYTES
+        value: "2147483648"
+      - key: MAX_CONCURRENT
+        value: "2"
+      - key: RAM_PER_JOB_MB
+        value: "120"
+      - key: DISK_PER_JOB_MB
+        value: "400"
+      - key: DISK_RESERVE_MB
+        value: "100"
+      - key: SPLIT_ABOVE_MB
+        value: "300"
+      - key: PART_MB
+        value: "80"
+      - key: MAX_LINKS_PER_MESSAGE
+        value: "20"
