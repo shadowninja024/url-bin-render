@@ -25,7 +25,7 @@ services:
       - key: DISK_RESERVE_MB
         value: "100"
       - key: SPLIT_ABOVE_MB
-        value: "300"
+        value: "2048"
       - key: VIDEO_MODE
         value: "off"
       - key: PART_MB
