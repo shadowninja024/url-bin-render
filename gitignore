@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+*.session
+*.session-journal
+downloads/
+.DS_Store
+# NEVER commit login cookies
+cookies.txt
+*.cookies.txt
